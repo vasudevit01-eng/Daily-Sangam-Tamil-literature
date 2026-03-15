@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>தமிழ் இலக்கிய கற்றல் — Tamil Literature Learning Agent</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0D0A05;color:#E8DCC8;font-family:'IM Fell English','Noto Serif Tamil',Georgia,serif;min-height:100vh}
+  ::-webkit-scrollbar{width:5px}
+  ::-webkit-scrollbar-track{background:#0D0A05}
+  ::-webkit-scrollbar-thumb{background:#C8A95155;border-radius:3px}
+  @keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .lesson-content h1,.lesson-content h2,.lesson-content h3{color:#C8A951;margin:14px 0 6px;font-family:'Cinzel',serif}
+  .lesson-content hr{border:none;border-top:1px solid #C8A95133;margin:16px 0}
+  .lesson-content strong{color:#F0E4C8}
+  .lesson-content em{color:#D4B896;font-style:italic}
+  .lesson-content p{margin-bottom:10px;line-height:1.9}
+  .dot{width:8px;height:8px;border-radius:50%;background:#C8A951;animation:pulse 1.2s ease-in-out infinite}
+  .api-key-banner{background:linear-gradient(135deg,#1A0F00,#1A001A);border:1px solid #C8A95155;border-radius:14px;padding:28px;text-align:center;max-width:600px;margin:60px auto}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const CURRICULUM = {
+  sangam: {
+    label:"சங்க இலக்கியம்", sublabel:"Sangam Literature", color:"#C8A951",
+    works:[
+      {id:"tolkappiyam",name:"தொல்காப்பியம்",eng:"Tolkappiyam",desc:"Grammar & Poetics — the foundation of all Tamil",days:90},
+      {id:"purananuru",name:"புறநானூறு",eng:"Purananuru",desc:"400 heroic poems on war, death, kings & values",days:40},
+      {id:"akananuru",name:"அகநானூறு",eng:"Akananuru",desc:"400 poems on love — nature as emotional landscape",days:40},
+      {id:"natrinai",name:"நற்றிணை",eng:"Natrinai",desc:"400 short love poems across the five tinais",days:40},
+      {id:"kurunthokai",name:"குறுந்தொகை",eng:"Kurunthokai",desc:"401 short lyric poems — intimate akam anthology",days:40},
+      {id:"ainkurunuru",name:"ஐங்குறுநூறு",eng:"Ainkurunuru",desc:"500 poems across 5 tinai landscapes, 5 poets",days:50},
+      {id:"kalithokai",name:"கலித்தொகை",eng:"Kalithokai",desc:"150 dramatic poems in kali metre",days:30},
+      {id:"paripatal",name:"பரிபாடல்",eng:"Paripatal",desc:"Devotional poetry on Vishnu, Murugan & Madurai",days:22},
+      {id:"pattupattu",name:"பத்துப்பாட்டு",eng:"Pattupattu",desc:"Ten long idylls — landscape, love & kingship",days:50},
+      {id:"silappatikaram",name:"சிலப்பதிகாரம்",eng:"Silappatikaram",desc:"Epic of Kannagi — the first and greatest Tamil epic",days:45},
+      {id:"manimekalai",name:"மணிமேகலை",eng:"Manimekalai",desc:"Buddhist epic — compassion and renunciation",days:35},
+      {id:"civakacinnamani",name:"சீவகசிந்தாமணி",eng:"Civakacinnamani",desc:"Jain epic — hero, beauty and liberation",days:35},
+      {id:"valayapati",name:"வளையாபதி",eng:"Valayapati",desc:"Fragments of a lost epic — fidelity",days:10},
+      {id:"kundalakesi",name:"குண்டலகேசி",eng:"Kundalakesi",desc:"Buddhist epic of a courageous woman",days:10},
+      {id:"tirukkural",name:"திருக்குறள்",eng:"Tirukkural",desc:"1330 couplets on Virtue, Wealth & Love",days:60},
+      {id:"naladiyar",name:"நாலடியார்",eng:"Naladiyar",desc:"400 Jain didactic verses on ethics",days:40},
+      {id:"pazhamozhi",name:"பழமொழி நானூறு",eng:"Pazhamozhi Nanuru",desc:"400 proverb poems on wisdom",days:40},
+      {id:"innanarpathu",name:"இன்னா நாற்பது",eng:"Innanarpatu",desc:"40 poems on what is unpleasant in life",days:10},
+      {id:"iniyavai",name:"இனியவை நாற்பது",eng:"Iniyavai Narpathu",desc:"40 poems on what is pleasant in life",days:10},
+      {id:"kalavali",name:"களவழி நாற்பது",eng:"Kalavali Narpathu",desc:"40 poems on battlefield valor",days:10},
+      {id:"tinaimalai",name:"திணைமாலை நூற்றைம்பது",eng:"Tinaimalai",desc:"150 poems celebrating tinai landscapes",days:15},
+      {id:"aintinai50",name:"ஐந்திணை ஐம்பது",eng:"Aintinai Aimpathu",desc:"50 poems on the five poetic landscapes",days:10},
+      {id:"purapporul",name:"புறப்பொருள் வெண்பாமாலை",eng:"Purapporul Venbamalai",desc:"Venba garland on heroic exterior themes",days:15},
+      {id:"tiruvalluvamalai",name:"திருவள்ளுவமாலை",eng:"Tiruvalluvamalai",desc:"Praise anthology on Tiruvalluvar himself",days:10},
+      {id:"imperugappiyam",name:"ஐம்பெருங்காப்பியங்கள்",eng:"Imperugappiyam (Five Great Epics)",desc:"Pinnacle — the five great epics in synthesis",days:20},
+    ]
+  },
+  thirumurai:{
+    label:"திருமுறை", sublabel:"Saiva Thirumurai", color:"#CC88CC",
+    works:[
+      {id:"tm1",name:"திருமுறை 1–3 (திருஞானசம்பந்தர்)",eng:"Thirumurai 1–3: Thirugnana Sambandhar",desc:"Tevaram — 384 hymns of child-saint Sambandhar",days:60},
+      {id:"tm2",name:"திருமுறை 4–6 (திருநாவுக்கரசர்)",eng:"Thirumurai 4–6: Thirunavukkarasar (Appar)",desc:"Tevaram — devotional hymns of Appar",days:60},
+      {id:"tm3",name:"திருமுறை 7 (சுந்தரர்)",eng:"Thirumurai 7: Sundarar",desc:"Tevaram — intimate, bold hymns of Sundarar",days:40},
+      {id:"tm4",name:"திருமுறை 8 (மாணிக்கவாசகர்)",eng:"Thirumurai 8: Manikkavasagar",desc:"Tiruvasagam & Tirukkovaiyar — supreme bhakti poetry",days:50},
+      {id:"tm5",name:"திருமுறை 9 (திருவிசைப்பா)",eng:"Thirumurai 9: Tiruviçaippa",desc:"Nine saints — varied meters and shrines",days:30},
+      {id:"tm6",name:"திருமுறை 10 (திருமந்திரம்)",eng:"Thirumurai 10: Tirumantiram",desc:"Tirumular's 3000 mystical Shaiva Siddhanta verses",days:60},
+      {id:"tm7",name:"திருமுறை 11",eng:"Thirumurai 11",desc:"Later Saiva saints — diverse shrine hymns",days:30},
+      {id:"tm8",name:"திருமுறை 12 (பெரியபுராணம்)",eng:"Thirumurai 12: Periya Puranam",desc:"Sekkizhar — lives of the 63 Nayanmars, the Tamil Mahabharata of devotion",days:60},
+    ]
+  }
+};
+
+const STORAGE_KEY = "tamil_lit_agent_v3";
+function loadState(){try{const r=localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):null}catch{return null}}
+function saveState(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}}
+function getInitial(){
+  const s=loadState();
+  if(s)return s;
+  return{startDate:new Date().toISOString().split("T")[0],sangamIdx:0,tmIdx:0,sangamDay:1,tmDay:1,completedSangam:[],completedTm:[],notes:{},streak:0,lastVisit:null,apiKey:""};
+}
+
+const {useState,useEffect,useRef,useCallback}=React;
+
+function App(){
+  const [st,setSt]=useState(getInitial);
+  const [tab,setTab]=useState("today");
+  const [aiText,setAiText]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [query,setQuery]=useState("");
+  const [note,setNote]=useState("");
+  const [showNote,setShowNote]=useState(false);
+  const [showApiKey,setShowApiKey]=useState(!getInitial().apiKey);
+  const [apiInput,setApiInput]=useState("");
+  const chatRef=useRef(null);
+  const today=new Date().toISOString().split("T")[0];
+
+  const sw=CURRICULUM.sangam.works[st.sangamIdx]||CURRICULUM.sangam.works[0];
+  const tw=CURRICULUM.thirumurai.works[st.tmIdx]||CURRICULUM.thirumurai.works[0];
+
+  const totalSD=CURRICULUM.sangam.works.reduce((a,w)=>a+w.days,0);
+  const totalTD=CURRICULUM.thirumurai.works.reduce((a,w)=>a+w.days,0);
+  const doneSD=CURRICULUM.sangam.works.slice(0,st.sangamIdx).reduce((a,w)=>a+w.days,0);
+  const doneTD=CURRICULUM.thirumurai.works.slice(0,st.tmIdx).reduce((a,w)=>a+w.days,0);
+  const spct=Math.round((doneSD+st.sangamDay)/totalSD*100);
+  const tpct=Math.round((doneTD+st.tmDay)/totalTD*100);
+
+  useEffect(()=>{saveState(st)},[st]);
+
+  async function callAI(prompt){
+    if(!st.apiKey){setShowApiKey(true);return}
+    setLoading(true);
+    setAiText("");
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "x-api-key":st.apiKey,
+          "anthropic-version":"2023-06-01",
+          "anthropic-dangerous-direct-browser-access":"true"
+        },
+        body:JSON.stringify({
+          model:"claude-sonnet-4-5",
+          max_tokens:2000,
+          messages:[{role:"user",content:prompt}]
+        })
+      });
+      if(!r.ok){
+        const errText=await r.text();
+        let msg=`HTTP ${r.status}`;
+        try{const j=JSON.parse(errText);msg=j.error?.message||msg}catch{}
+        if(r.status===401)msg="❌ Invalid API key. Click '⚙ API Key' to update it.";
+        else if(r.status===403)msg="❌ API key lacks permission or direct browser access is not enabled.";
+        else if(r.status===429)msg="❌ Rate limit hit. Wait a moment and try again.";
+        setAiText("⚠️ "+msg);
+        setLoading(false);return;
+      }
+      const d=await r.json();
+      if(d.error){setAiText("⚠️ API Error: "+d.error.message);setLoading(false);return}
+      const txt=d.content?.map(b=>b.text||"").join("")||"No response received.";
+      setAiText(txt);
+    }catch(e){
+      if(e.message.includes("Failed to fetch")||e.message.includes("NetworkError")){
+        setAiText("⚠️ Network error — check your internet connection and that your browser isn't blocking the request.");
+      } else {
+        setAiText("⚠️ Error: "+e.message);
+      }
+    }
+    setLoading(false);
+    setTimeout(()=>chatRef.current?.scrollTo({top:0,behavior:"smooth"}),200);
+  }
+
+  function fetchLesson(){
+    setAiText("");
+    callAI(`You are a master scholar of Classical Tamil literature, deeply versed in both Sangam poetry and Saiva devotional literature.
+
+TODAY'S PARALLEL STUDY SESSION:
+
+📚 SANGAM TRACK: "${sw.eng}" (${sw.name})
+Day ${st.sangamDay} of ${sw.days} days
+Context: ${sw.desc}
+
+🕉️ THIRUMURAI TRACK: "${tw.eng}" (${tw.name})  
+Day ${st.tmDay} of ${tw.days} days
+Context: ${tw.desc}
+
+Please craft today's immersive lesson with these sections:
+
+━━━━━━━━━━━━━━━━━━━━━━
+📖 SANGAM SESSION — Day ${st.sangamDay}: ${sw.eng}
+━━━━━━━━━━━━━━━━━━━━━━
+• Select one specific verse, passage, or concept appropriate for Day ${st.sangamDay}
+• Present the Tamil original in Tamil script
+• Give the Romanized transliteration
+• Provide a literary English translation  
+• Explain the literary/grammatical/poetic significance
+• Share one deep insight — what makes this moment in Tamil literature extraordinary?
+
+━━━━━━━━━━━━━━━━━━━━━━
+🕉️ THIRUMURAI SESSION — Day ${st.tmDay}: ${tw.eng}
+━━━━━━━━━━━━━━━━━━━━━━
+• Select one specific hymn verse or passage for Day ${st.tmDay}
+• Present the Tamil original in Tamil script
+• Give the Romanized transliteration
+• Provide a devotional English translation
+• Explain the theological, musical (raga/tala if Tevaram), and historical context
+• Share one devotional or philosophical insight
+
+━━━━━━━━━━━━━━━━━━━━━━
+🌿 THEMATIC BRIDGE
+━━━━━━━━━━━━━━━━━━━━━━
+How do today's Sangam and Thirumurai texts speak to each other across time? What common human experience or Tamil aesthetic value connects them?
+
+━━━━━━━━━━━━━━━━━━━━━━
+✍️ TODAY'S PRACTICE
+━━━━━━━━━━━━━━━━━━━━━━
+One meaningful exercise: a verse to memorize, a concept to reflect on, or a question to journal about.
+
+Be scholarly yet warmly accessible. Use Tamil script generously.`);
+  }
+
+  function askQuestion(){
+    if(!query.trim())return;
+    const q=query;setQuery("");
+    callAI(`You are a master Classical Tamil scholar. The student is studying:
+- Sangam: ${sw.eng} (${sw.name}), Day ${st.sangamDay}
+- Thirumurai: ${tw.eng} (${tw.name}), Day ${st.tmDay}
+
+Student asks: "${q}"
+
+Answer with full scholarly depth. Use Tamil script, transliteration, and translation where helpful. Be thorough but clear.`);
+  }
+
+  function quizMe(){
+    callAI(`You are a Tamil literature teacher. Create an engaging quiz for a student studying:
+- Sangam: ${sw.eng} (Day ${st.sangamDay}/${sw.days})
+- Thirumurai: ${tw.eng} (Day ${st.tmDay}/${tw.days})
+
+Give 3 questions of varying difficulty (one factual, one interpretive, one comparative). 
+Format clearly. Then after a clear "━━━ ANSWERS ━━━" divider, give the detailed answers.
+Use Tamil script in questions where appropriate.`);
+  }
+
+  function markDone(){
+    setSt(prev=>{
+      let {sangamIdx,tmIdx,sangamDay,tmDay,completedSangam,completedTm,streak}=prev;
+      const sw2=CURRICULUM.sangam.works[sangamIdx];
+      const tw2=CURRICULUM.thirumurai.works[tmIdx];
+      sangamDay++;if(sangamDay>sw2.days){completedSangam=[...completedSangam,sw2.id];sangamIdx=Math.min(sangamIdx+1,CURRICULUM.sangam.works.length-1);sangamDay=1}
+      tmDay++;if(tmDay>tw2.days){completedTm=[...completedTm,tw2.id];tmIdx=Math.min(tmIdx+1,CURRICULUM.thirumurai.works.length-1);tmDay=1}
+      return{...prev,sangamIdx,tmIdx,sangamDay,tmDay,completedSangam,completedTm,streak:streak+1,lastVisit:today};
+    });
+    setAiText("");
+    setTimeout(fetchLesson,300);
+  }
+
+  function saveKey(){
+    if(!apiInput.trim())return;
+    setSt(p=>({...p,apiKey:apiInput.trim()}));
+    setShowApiKey(false);
+  }
+
+  function fmt(t){
+    if(!t)return"";
+    return t
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g,'<em>$1</em>')
+      .replace(/^###\s(.+)$/gm,'<h3>$1</h3>')
+      .replace(/^##\s(.+)$/gm,'<h2>$1</h2>')
+      .replace(/^#\s(.+)$/gm,'<h1>$1</h1>')
+      .replace(/^━+.*━+$/gm,'<hr/>')
+      .replace(/\n\n/g,'</p><p>')
+      .replace(/\n/g,'<br/>')
+      .replace(/^(.)/,'<p>$1')
+      +'</p>';
+  }
+
+  const tabs=[{id:"today",ta:"இன்று",en:"Today"},{id:"curriculum",ta:"பாடம்",en:"Curriculum"},{id:"notes",ta:"குறிப்பு",en:"Notes"}];
+
+  // API Key setup screen
+  if(showApiKey)return(
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:20,background:"radial-gradient(ellipse at center, #1A0F0A 0%, #0D0A05 70%)"}}>
+      <div className="api-key-banner">
+        <div style={{fontSize:40,marginBottom:16}}>🌺</div>
+        <div style={{fontFamily:"'Cinzel',serif",fontSize:22,color:"#C8A951",marginBottom:8}}>தமிழ் இலக்கிய கற்றல்</div>
+        <div style={{fontSize:13,color:"#A09070",marginBottom:24}}>Tamil Literature Learning Agent</div>
+        <div style={{fontSize:14,color:"#D4C8B0",marginBottom:20,lineHeight:1.7}}>
+          This agent uses the Anthropic API to generate daily lessons.<br/>
+          Enter your Anthropic API key to begin your journey.
+        </div>
+        <input value={apiInput} onChange={e=>setApiInput(e.target.value)}
+          onKeyDown={e=>e.key==="Enter"&&saveKey()}
+          placeholder="sk-ant-api03-..."
+          type="password"
+          style={{width:"100%",background:"#0D0A05",border:"1px solid #C8A95155",borderRadius:8,padding:"10px 14px",color:"#E8DCC8",fontSize:13,fontFamily:"inherit",marginBottom:12,outline:"none"}}
+        />
+        <button onClick={saveKey} style={{width:"100%",background:"linear-gradient(135deg,#C8A951,#8B6914)",border:"none",borderRadius:10,color:"#0D0A05",padding:"12px",fontWeight:"bold",fontSize:15,cursor:"pointer",fontFamily:"'Cinzel',serif"}}>
+          Begin Learning →
+        </button>
+        <div style={{fontSize:11,color:"#666",marginTop:14}}>Your key is stored only in your browser's localStorage.</div>
+      </div>
+    </div>
+  );
+
+  return(
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0D0A05 0%,#130B08 50%,#0A080F 100%)"}}>
+
+      {/* Header */}
+      <div style={{background:"linear-gradient(90deg,#1A0D00,#230F00,#1A001A)",borderBottom:"1px solid #C8A95122",padding:"18px 20px 14px",position:"sticky",top:0,zIndex:100,backdropFilter:"blur(10px)"}}>
+        <div style={{maxWidth:920,margin:"0 auto"}}>
+          <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
+            <div>
+              <div style={{fontFamily:"'Cinzel',serif",fontSize:20,color:"#C8A951",letterSpacing:1.5}}>🌺 தமிழ் இலக்கிய கற்றல்</div>
+              <div style={{fontSize:11,color:"#806050",marginTop:2,letterSpacing:.5}}>Sangam Literature &amp; Saiva Thirumurai — Daily Learning Agent</div>
+            </div>
+            <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+              <div style={{background:"#C8A95115",border:"1px solid #C8A95133",borderRadius:20,padding:"3px 12px",fontSize:12,color:"#C8A951"}}>🔥 {st.streak} days</div>
+              <button onClick={()=>setShowApiKey(true)} style={{background:"#8B2E8B22",border:"1px solid #8B2E8B44",borderRadius:8,color:"#CC88CC",padding:"3px 10px",fontSize:11,cursor:"pointer",fontFamily:"inherit"}}>⚙ API Key</button>
+            </div>
+          </div>
+
+          {/* Progress */}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:12}}>
+            {[
+              {label:"சங்கம்",work:sw,day:st.sangamDay,pct:spct,color:"#C8A951"},
+              {label:"திருமுறை",work:tw,day:st.tmDay,pct:tpct,color:"#CC88CC"},
+            ].map(p=>(
+              <div key={p.label}>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#907060",marginBottom:3}}>
+                  <span style={{color:p.color}}>{p.label}: </span><span style={{color:"#C0B090"}}>{p.work.eng}</span>
+                  <span>Day {p.day}/{p.work.days} · {p.pct}%</span>
+                </div>
+                <div style={{height:4,background:"#2A2010",borderRadius:2,overflow:"hidden"}}>
+                  <div style={{width:`${p.day/p.work.days*100}%`,height:"100%",background:p.color,borderRadius:2,transition:"width .5s"}}/>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tabs */}
+          <div style={{display:"flex",gap:4,marginTop:12}}>
+            {tabs.map(t=>(
+              <button key={t.id} onClick={()=>setTab(t.id)} style={{background:tab===t.id?"#C8A95115":"none",border:tab===t.id?"1px solid #C8A95144":"1px solid transparent",borderRadius:7,padding:"4px 14px",color:tab===t.id?"#C8A951":"#888",cursor:"pointer",fontSize:13,fontFamily:"inherit",transition:"all .2s"}}>
+                {t.ta} <span style={{fontSize:10,color:"#666"}}>{t.en}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{maxWidth:920,margin:"0 auto",padding:"20px 16px"}}>
+
+        {tab==="today"&&(
+          <div style={{animation:"fadeIn .4s ease"}}>
+            {/* Work cards */}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:18}}>
+              {[
+                {tr:CURRICULUM.sangam,w:sw,day:st.sangamDay,c:"#C8A951"},
+                {tr:CURRICULUM.thirumurai,w:tw,day:st.tmDay,c:"#CC88CC"},
+              ].map(({tr,w,day,c})=>(
+                <div key={w.id} style={{background:`linear-gradient(135deg,${c}12,${c}06)`,border:`1px solid ${c}2A`,borderRadius:12,padding:"14px 16px"}}>
+                  <div style={{fontSize:10,color:c,letterSpacing:2,textTransform:"uppercase",marginBottom:5}}>{tr.sublabel}</div>
+                  <div style={{fontSize:16,color:"#F0E4C8",marginBottom:2,fontFamily:"'Noto Serif Tamil',serif"}}>{w.name}</div>
+                  <div style={{fontSize:12,color:"#A09070"}}>{w.eng}</div>
+                  <div style={{fontSize:11,color:"#707070",marginTop:4,lineHeight:1.5}}>{w.desc}</div>
+                  <div style={{fontSize:11,color:c,marginTop:6}}>Day {day} of {w.days}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Lesson area */}
+            <div style={{background:"#0A0805",border:"1px solid #C8A95118",borderRadius:16,overflow:"hidden",marginBottom:14}}>
+              <div style={{background:"linear-gradient(90deg,#C8A95110,#8B2E8B10)",borderBottom:"1px solid #C8A95118",padding:"11px 18px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                <span style={{color:"#C8A951",fontSize:13,fontFamily:"'Cinzel',serif",letterSpacing:.5}}>📚 இன்றைய பாடம் — Today's Lesson</span>
+                <div style={{display:"flex",gap:8}}>
+                  <button onClick={fetchLesson} disabled={loading} style={{background:"#C8A95118",border:"1px solid #C8A95133",borderRadius:7,color:"#C8A951",padding:"3px 12px",cursor:"pointer",fontSize:12,fontFamily:"inherit",opacity:loading?.5:1}}>↻ Load</button>
+                </div>
+              </div>
+
+              <div ref={chatRef} style={{padding:"20px",minHeight:280,maxHeight:520,overflowY:"auto",fontSize:14.5,lineHeight:1.95,color:"#D4C8B0"}}>
+                {loading?(
+                  <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:240,gap:16}}>
+                    <div style={{fontSize:36}}>🌺</div>
+                    <div style={{color:"#C8A951",fontSize:13,fontFamily:"'Cinzel',serif",letterSpacing:1}}>Loading your daily lesson...</div>
+                    <div style={{display:"flex",gap:7}}>
+                      {[0,1,2].map(i=><div key={i} className="dot" style={{animationDelay:`${i*.2}s`}}/>)}
+                    </div>
+                  </div>
+                ):aiText?(
+                  <div className="lesson-content" dangerouslySetInnerHTML={{__html:fmt(aiText)}}/>
+                ):(
+                  <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:240,gap:12,textAlign:"center"}}>
+                    <div style={{fontSize:48}}>🌺</div>
+                    <div style={{color:"#C8A951",fontFamily:"'Cinzel',serif",fontSize:15}}>வணக்கம் — Welcome</div>
+                    <div style={{color:"#888",fontSize:13,maxWidth:380,lineHeight:1.7}}>
+                      Click <strong style={{color:"#C8A951"}}>Load</strong> to begin today's lesson, or ask a question below.
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div style={{borderTop:"1px solid #C8A95115",padding:"10px 14px",display:"flex",gap:8}}>
+                <input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==="Enter"&&askQuestion()}
+                  placeholder="கேள்வி / Ask anything about today's texts..."
+                  style={{flex:1,background:"#130E08",border:"1px solid #C8A95128",borderRadius:8,padding:"8px 13px",color:"#E8DCC8",fontSize:13,fontFamily:"inherit",outline:"none"}}
+                />
+                <button onClick={askQuestion} disabled={loading} style={{background:"#C8A951",border:"none",borderRadius:8,color:"#0D0A05",padding:"8px 16px",cursor:"pointer",fontWeight:"bold",fontSize:13,fontFamily:"inherit",opacity:loading?.5:1}}>Ask →</button>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+              <button onClick={markDone} style={{flex:2,minWidth:200,background:"linear-gradient(135deg,#C8A951,#8B6914)",border:"none",borderRadius:10,color:"#0D0A05",padding:"12px 20px",cursor:"pointer",fontWeight:"bold",fontSize:14,fontFamily:"'Cinzel',serif",letterSpacing:.5}}>
+                ✓ Complete Day &amp; Continue →
+              </button>
+              <button onClick={quizMe} disabled={loading} style={{flex:1,minWidth:120,background:"#1A3A1A",border:"1px solid #2A6A2A",borderRadius:10,color:"#6ACC6A",padding:"12px",cursor:"pointer",fontSize:13,fontFamily:"inherit",opacity:loading?.5:1}}>
+                🎯 Quiz Me
+              </button>
+              <button onClick={()=>{setShowNote(true);setNote(st.notes[today]||"")}} style={{flex:1,minWidth:100,background:"#8B2E8B22",border:"1px solid #8B2E8B55",borderRadius:10,color:"#CC88CC",padding:"12px",cursor:"pointer",fontSize:13,fontFamily:"inherit"}}>
+                📝 Notes
+              </button>
+            </div>
+
+            {showNote&&(
+              <div style={{position:"fixed",inset:0,background:"#000000AA",display:"flex",alignItems:"center",justifyContent:"center",zIndex:200,padding:16}}>
+                <div style={{background:"#1A1408",border:"1px solid #C8A95133",borderRadius:16,padding:24,width:"100%",maxWidth:520,animation:"fadeIn .2s ease"}}>
+                  <div style={{color:"#C8A951",fontFamily:"'Cinzel',serif",marginBottom:12}}>📝 Notes — {today}</div>
+                  <textarea value={note} onChange={e=>setNote(e.target.value)} rows={7}
+                    placeholder="Write your reflections, vocab, verse translations..."
+                    style={{width:"100%",background:"#0D0A05",border:"1px solid #C8A95133",borderRadius:8,color:"#E8DCC8",padding:12,fontSize:13,fontFamily:"inherit",resize:"vertical"}}
+                  />
+                  <div style={{display:"flex",gap:8,marginTop:12,justifyContent:"flex-end"}}>
+                    <button onClick={()=>setShowNote(false)} style={{background:"none",border:"1px solid #555",borderRadius:8,color:"#888",padding:"8px 16px",cursor:"pointer",fontFamily:"inherit"}}>Cancel</button>
+                    <button onClick={()=>{setSt(p=>({...p,notes:{...p.notes,[today]:note}}));setShowNote(false)}} style={{background:"#C8A951",border:"none",borderRadius:8,color:"#0D0A05",padding:"8px 20px",cursor:"pointer",fontWeight:"bold",fontFamily:"inherit"}}>Save</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab==="curriculum"&&(
+          <div style={{animation:"fadeIn .4s ease"}}>
+            <div style={{color:"#C8A951",fontFamily:"'Cinzel',serif",fontSize:16,marginBottom:18,letterSpacing:.5}}>
+              பாடத்திட்டம் — Full Curriculum
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(380px,1fr))",gap:20}}>
+              {[
+                {tr:CURRICULUM.sangam,comp:st.completedSangam,idx:st.sangamIdx,c:"#C8A951"},
+                {tr:CURRICULUM.thirumurai,comp:st.completedTm,idx:st.tmIdx,c:"#CC88CC"},
+              ].map(({tr,comp,idx,c})=>(
+                <div key={tr.label}>
+                  <div style={{color:c,fontSize:15,fontWeight:"bold",marginBottom:10,fontFamily:"'Cinzel',serif"}}>
+                    {tr.label} <span style={{color:"#707070",fontSize:12,fontWeight:"normal"}}>{tr.sublabel}</span>
+                  </div>
+                  <div style={{display:"flex",flexDirection:"column",gap:5}}>
+                    {tr.works.map((w,i)=>{
+                      const done=comp.includes(w.id),cur=i===idx,lock=i>idx;
+                      return(
+                        <div key={w.id} style={{background:done?`${c}12`:cur?`${c}09`:"#0D0A0566",border:`1px solid ${done?c+"33":cur?c+"22":"#2A2A2A"}`,borderRadius:8,padding:"9px 13px",opacity:lock?.45:1,transition:"opacity .2s"}}>
+                          <div style={{display:"flex",alignItems:"center",gap:8}}>
+                            <span style={{fontSize:13,flexShrink:0}}>{done?"✅":cur?"▶️":lock?"🔒":"○"}</span>
+                            <div style={{flex:1,minWidth:0}}>
+                              <div style={{fontSize:13,color:done||cur?"#E8DCC8":"#9A9080",fontFamily:"'Noto Serif Tamil',serif"}}>{w.name}</div>
+                              <div style={{fontSize:11,color:"#908070"}}>{w.eng} · {w.days} days</div>
+                              <div style={{fontSize:11,color:"#606060",lineHeight:1.4,marginTop:2}}>{w.desc}</div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{marginTop:20,padding:"14px 18px",background:"#0D0A0880",border:"1px solid #C8A95118",borderRadius:10,fontSize:13,color:"#907060",lineHeight:1.8}}>
+              📊 <strong style={{color:"#C8A951"}}>Total journey:</strong> {totalSD} Sangam days across {CURRICULUM.sangam.works.length} works · {totalTD} Thirumurai days across {CURRICULUM.thirumurai.works.length} works
+            </div>
+          </div>
+        )}
+
+        {tab==="notes"&&(
+          <div style={{animation:"fadeIn .4s ease"}}>
+            <div style={{color:"#C8A951",fontFamily:"'Cinzel',serif",fontSize:16,marginBottom:18}}>குறிப்புகள் — Study Notes</div>
+            {Object.keys(st.notes).length===0?(
+              <div style={{color:"#808080",textAlign:"center",padding:"60px 20px",fontSize:14}}>
+                <div style={{fontSize:40,marginBottom:12}}>📝</div>
+                No notes yet. Take notes during your daily lessons to build your personal Tamil learning journal.
+              </div>
+            ):(
+              Object.entries(st.notes).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,n])=>(
+                <div key={d} style={{background:"#0A0805",border:"1px solid #C8A95118",borderRadius:12,padding:"16px 20px",marginBottom:10}}>
+                  <div style={{color:"#C8A951",fontSize:12,fontFamily:"'Cinzel',serif",marginBottom:8,letterSpacing:.5}}>{d}</div>
+                  <div style={{color:"#D4C8B0",fontSize:14,lineHeight:1.8,whiteSpace:"pre-wrap"}}>{n}</div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
